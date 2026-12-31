@@ -90,6 +90,12 @@ QTI_CAMERA_PROVIDER_SERVICE := 2.7
 # Platform has been launched on Android 15 (API level 35)
 PRODUCT_SHIPPING_API_LEVEL := 35
 
+# Init
+PRODUCT_COPY_FILES += \
+    $(SONY_ROOT)/vendor/etc/init/init.elbe.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.elbe.rc \
+    $(SONY_ROOT)/vendor/etc/init/init.elbe.pwr.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.elbe.pwr.rc \
+    $(SONY_ROOT)/vendor/etc/ueventd.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc
+
 # Device Specific Permissions
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.sensor.gyroscope.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.gyroscope.xml \
@@ -157,11 +163,10 @@ PRODUCT_PACKAGES += \
     FrameworkOverlayElbe \
     SettingsOverlayElbe
 
-# Platform specific init
+# fstab
 PRODUCT_PACKAGES += \
-    init.elbe \
-    init.elbe.pwr \
-    ueventd
+    fstab.elbe \
+    fstab.elbe.vendor_ramdisk
 
 # Camera
 PRODUCT_PACKAGES += \
