@@ -88,7 +88,8 @@ TARGET_USES_QTI_CAMERA := true
 QTI_CAMERA_PROVIDER_SERVICE := 2.7
 
 # Platform has been launched on Android 15 (API level 35)
-PRODUCT_SHIPPING_API_LEVEL := 35
+# Keep the earliest version here
+PRODUCT_SHIPPING_API_LEVEL ?= 35
 
 # Init
 PRODUCT_COPY_FILES += \
