@@ -159,7 +159,6 @@ PRODUCT_PACKAGES += \
 
 # Platform specific init
 PRODUCT_PACKAGES += \
-    tad.rc \
     init.elbe \
     init.elbe.pwr \
     ueventd
