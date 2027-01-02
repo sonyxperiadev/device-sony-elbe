@@ -69,11 +69,11 @@ BOARD_HAVE_BLUETOOTH_QCOM := true
 TARGET_USE_QTI_BT_STACK := true
 WCNSS_FILTER_USES_SIBS := true
 
-# NFC
-NXP_CHIP_FW_TYPE := PN557
-
 # Audioreach
 AUDIO_FEATURE_ENABLED_DYNAMIC_LOG := true
+
+# Audio Awinic calibration and speaker protection
+$(call soong_config_set,pal,awinic_cal,true)
 
 # Display
 TARGET_RECOVERY_PIXEL_FORMAT := BGRA_8888
@@ -87,11 +87,15 @@ $(call soong_config_set,sony_fingerprint,tz_firmware_path,/vendor/firmware_mnt/i
 TARGET_USES_QTI_CAMERA := true
 QTI_CAMERA_PROVIDER_SERVICE := 2.7
 
-# Lights HAL: Backlight
-TARGET_USES_SDE := true
-
 # Platform has been launched on Android 15 (API level 35)
-PRODUCT_SHIPPING_API_LEVEL := 35
+# Keep the earliest version here
+PRODUCT_SHIPPING_API_LEVEL ?= 35
+
+# Init
+PRODUCT_COPY_FILES += \
+    $(SONY_ROOT)/vendor/etc/init/init.elbe.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.elbe.rc \
+    $(SONY_ROOT)/vendor/etc/init/init.elbe.pwr.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.elbe.pwr.rc \
+    $(SONY_ROOT)/vendor/etc/ueventd.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc
 
 # Device Specific Permissions
 PRODUCT_COPY_FILES += \
@@ -160,39 +164,25 @@ PRODUCT_PACKAGES += \
     FrameworkOverlayElbe \
     SettingsOverlayElbe
 
-# Platform specific init
+# fstab
 PRODUCT_PACKAGES += \
-    tad.rc \
-    init.elbe \
-    init.elbe.pwr \
-    ueventd
+    fstab.elbe \
+    fstab.elbe.vendor_ramdisk
 
 # Camera
 PRODUCT_PACKAGES += \
     vendor.qti.camera.provider@2.7-service_64.rc
-
-# HVDCP init
-PRODUCT_PACKAGES += \
-    hvdcp_opti.rc
-
-# KeyMint passthrough service init file
-# (executable is on odm)
-PRODUCT_PACKAGES += \
-    android.hardware.keymaster@4.1.vendor \
-    android.hardware.security.keymint-V1-ndk_platform.vendor \
-    android.hardware.security.rkp-V3-ndk_platform.vendor \
-    android.hardware.security.sharedsecret-V1-ndk_platform.vendor \
-    libkeymaster_messages.vendor \
-    android.hardware.security.keymint-service-qti.rc \
-    vendor.qti.hardware.qseecom@1.0-service.rc
 
 PRODUCT_VENDOR_PROPERTIES += \
     ro.crypto.dm_default_key.options_format.version=2 \
     ro.crypto.volume.metadata.method=dm-default-key
 
 DEVICE_MANIFEST_FILE += \
-    $(PLATFORM_COMMON_PATH)/vintf/android.hardware.security.keymint-service-qti.xml \
-    $(PLATFORM_COMMON_PATH)/vintf/vendor.qti.hardware.qseecom_v1.0.xml
+    $(PLATFORM_COMMON_PATH)/vintf/android.hardware.security.keymint-service-qti.xml
+
+# NFC Firmware
+PRODUCT_PACKAGES += \
+    libsn220u_fw
 
 # Sensors init
 PRODUCT_PACKAGES += \
@@ -312,7 +302,7 @@ PRODUCT_VENDOR_PROPERTIES += \
 
 # USB controller setup
 PRODUCT_VENDOR_PROPERTIES += \
-    ro.boot.usb.dwc3=a600000.ssusb \
+    ro.vendor.usb.dwc3=a600000.ssusb \
     vendor.usb.controller=a600000.dwc3
 
 # WiFi MAC address path
@@ -345,12 +335,12 @@ PRODUCT_VENDOR_PROPERTIES += \
     debug.sf.enable_advanced_sf_phase_offset=1 \
     vendor.display.vds_allow_hwc=1 \
     debug.sf.use_phase_offsets_as_durations=1 \
-    debug.sf.late.app.duration=13666666 \
-    debug.sf.early.app.duration=13666666 \
-    debug.sf.earlyGl.app.duration=13666666 \
-    debug.sf.early.sf.duration=10500000 \
-    debug.sf.earlyGl.sf.duration=10500000 \
-    debug.sf.late.sf.duration=10500000 \
+    debug.sf.late.app.duration=16666666 \
+    debug.sf.early.app.duration=16666666 \
+    debug.sf.earlyGl.app.duration=16666666 \
+    debug.sf.early.sf.duration=15666666 \
+    debug.sf.earlyGl.sf.duration=15666666 \
+    debug.sf.late.sf.duration=15666666 \
     vendor.display.enable_async_vds_creation=1 \
     vendor.display.enable_rounded_corner=1 \
     vendor.display.disable_3d_adaptive_tm=1 \
@@ -377,7 +367,8 @@ PRODUCT_VENDOR_PROPERTIES += \
     vendor.display.enable_latch_media_content=1 \
     vendor.display.enable_inline_writeback=1 \
     vendor.display.timed_render_enable=1 \
-    vendor.gralloc.hw_supports_ubwcp=0
+    vendor.gralloc.hw_supports_ubwcp=0 \
+    vendor.display.disable_hw_solid_fill=1
 
 # Display - HDR/WCG
 PRODUCT_VENDOR_PROPERTIES += \
